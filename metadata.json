@@ -1,0 +1,7 @@
+{
+  "name": "AI: Wildlife Surveillance System",
+  "description": "A high-performance real-time weapon detection dashboard for wildlife sanctuaries, featuring continuous YOLOv8 training monitoring and automated alert systems.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
