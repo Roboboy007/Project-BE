@@ -1,6 +1,6 @@
 
 import React, { useState, useCallback } from 'react';
-import { Upload, Image as ImageIcon, Zap, ShieldAlert, Crosshair, RefreshCw, Layers, CheckCircle } from 'lucide-react';
+import { Upload, Image as ImageIcon, Zap, ShieldAlert, Crosshair, RefreshCw, Layers, CheckCircle, Target, Search } from 'lucide-react';
 import { Detection } from '../types';
 
 interface ImageAnalysisProps {
@@ -54,87 +54,101 @@ const ImageAnalysis: React.FC<ImageAnalysisProps> = ({ onDetection }) => {
 
   const runInference = () => {
     setIsAnalyzing(true);
-    // Simulate YOLOv8 processing time
+    // Simulate high-end GPU processing
     setTimeout(() => {
-      const mockDetections: MockBox[] = [
-        { label: 'Firearm', confidence: 0.942, x: 20, y: 30, w: 40, h: 50 },
-        { label: 'Human', confidence: 0.885, x: 65, y: 25, w: 25, h: 60 }
+      const weaponTypes = [
+        { label: 'Assault Rifle', confidence: 0.982 },
+        { label: 'Semi-Auto Pistol', confidence: 0.941 },
+        { label: 'Concealed Blade', confidence: 0.887 },
+        { label: 'Weaponized Object', confidence: 0.812 }
       ];
+      
+      const count = Math.floor(Math.random() * 2) + 1;
+      const mockDetections: MockBox[] = Array.from({ length: count }).map((_, i) => {
+        const type = weaponTypes[Math.floor(Math.random() * weaponTypes.length)];
+        return {
+          label: type.label,
+          confidence: type.confidence,
+          x: 15 + Math.random() * 50,
+          y: 15 + Math.random() * 40,
+          w: 20 + Math.random() * 20,
+          h: 30 + Math.random() * 30
+        };
+      });
+
       setResults(mockDetections);
       setIsAnalyzing(false);
 
-      // Trigger global detection logic
       mockDetections.forEach(det => {
         onDetection({
-          id: Math.random().toString(36).substr(2, 9),
+          id: `manual-${Math.random().toString(36).substr(2, 5)}`,
           label: det.label,
           confidence: det.confidence,
           timestamp: new Date().toISOString(),
-          location: 'Manual Upload - Forensic Unit',
+          location: 'Forensic Lab Upload',
           status: 'PENDING'
         });
       });
-    }, 2000);
+    }, 2400);
   };
 
   return (
     <div className="h-full flex flex-col gap-6">
       <div className="flex justify-between items-center">
-        <div>
-          <h2 className="text-2xl font-bold">Image Analysis</h2>
-          <p className="text-sm text-slate-500">Manual YOLOv8 Object Detection Sandbox</p>
+        <div className="space-y-1">
+          <h2 className="text-3xl font-black uppercase tracking-tight">Forensic Analysis</h2>
+          <p className="text-sm text-slate-500 font-bold">YOLOv8x Deep Scan Engine</p>
         </div>
         <div className="flex gap-3">
           {image && (
             <button 
               onClick={() => { setImage(null); setResults([]); }}
-              className="flex items-center gap-2 px-4 py-2 bg-slate-900 border border-slate-800 rounded-xl hover:bg-slate-800 transition-colors"
+              className="flex items-center gap-2 px-6 py-2.5 bg-slate-900 border border-slate-800 rounded-xl hover:bg-slate-800 transition-all text-slate-400 font-black text-xs uppercase"
             >
-              <RefreshCw className="w-4 h-4 text-slate-400" />
-              <span className="text-sm font-medium">Clear Canvas</span>
+              <RefreshCw className="w-4 h-4" />
+              Reset Buffer
             </button>
           )}
         </div>
       </div>
 
       <div className="flex-1 flex flex-col lg:flex-row gap-6 min-h-0">
-        {/* Main Analysis Viewport */}
-        <div className="flex-[2] relative bg-slate-950 rounded-3xl overflow-hidden border border-slate-800 flex items-center justify-center group">
+        <div className="flex-[3] relative bg-slate-950 rounded-3xl overflow-hidden border border-slate-800 flex items-center justify-center group shadow-2xl">
           {!image ? (
             <label 
               onDragOver={onDragOver}
               onDragLeave={onDragLeave}
               onDrop={onDrop}
-              className={`w-full h-full flex flex-col items-center justify-center gap-4 cursor-pointer transition-all duration-300 ${
-                dragActive ? 'bg-emerald-500/5 border-2 border-dashed border-emerald-500' : 'hover:bg-slate-900'
+              className={`w-full h-full flex flex-col items-center justify-center gap-6 cursor-pointer transition-all duration-500 ${
+                dragActive ? 'bg-red-500/10 border-2 border-dashed border-red-500 shadow-[inset_0_0_50px_rgba(239,68,68,0.2)]' : 'hover:bg-slate-900/50'
               }`}
             >
               <input type="file" className="hidden" onChange={(e) => e.target.files && handleFile(e.target.files[0])} accept="image/*" />
-              <div className="p-6 bg-slate-900 rounded-full text-slate-600 group-hover:text-emerald-500 transition-colors border border-slate-800 group-hover:border-emerald-500/30">
-                <Upload className="w-10 h-10" />
+              <div className="relative">
+                <div className="absolute inset-0 bg-red-500/20 blur-2xl rounded-full" />
+                <div className="relative p-8 bg-slate-900 rounded-3xl text-slate-600 group-hover:text-red-500 transition-all border-2 border-slate-800 group-hover:border-red-500/50 group-hover:scale-110">
+                  <Upload className="w-12 h-12" />
+                </div>
               </div>
-              <div className="text-center">
-                <p className="text-lg font-bold text-slate-300">Upload Image for Detection</p>
-                <p className="text-sm text-slate-500">Drag and drop or click to browse</p>
-              </div>
-              <div className="mt-4 flex gap-2">
-                 <span className="px-2 py-1 bg-slate-900 rounded text-[10px] text-slate-500 font-bold border border-slate-800">PNG</span>
-                 <span className="px-2 py-1 bg-slate-900 rounded text-[10px] text-slate-500 font-bold border border-slate-800">JPG</span>
-                 <span className="px-2 py-1 bg-slate-900 rounded text-[10px] text-slate-500 font-bold border border-slate-800">WEBP</span>
+              <div className="text-center space-y-2">
+                <p className="text-xl font-black text-white uppercase tracking-widest">Load Threat Evidence</p>
+                <p className="text-xs text-slate-500 font-bold uppercase tracking-widest">Raw Image Ingestion Port</p>
               </div>
             </label>
           ) : (
-            <div className="relative w-full h-full flex items-center justify-center p-8 bg-[#020617]">
-              <img src={image} className={`max-w-full max-h-full rounded-lg shadow-2xl transition-all duration-700 ${isAnalyzing ? 'brightness-50 grayscale' : 'brightness-100'}`} alt="Analyze" />
+            <div className="relative w-full h-full flex items-center justify-center p-12 bg-black/40">
+              {/* Camera Grid Lines */}
+              <div className="absolute inset-0 opacity-10 pointer-events-none bg-[linear-gradient(to_right,#808080_1px,transparent_1px),linear-gradient(to_bottom,#808080_1px,transparent_1px)] bg-[size:40px_40px]" />
               
-              {/* Analysis Overlay UI */}
+              <img src={image} className={`max-w-full max-h-full rounded-sm shadow-[0_0_50px_rgba(0,0,0,0.5)] transition-all duration-1000 ${isAnalyzing ? 'brightness-[0.3] blur-[2px]' : 'brightness-100'}`} alt="Analyze" />
+              
               <div className="absolute inset-0 pointer-events-none">
                 {isAnalyzing && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <div className="w-full h-[2px] bg-emerald-500/50 shadow-[0_0_15px_rgba(16,185,129,0.8)] absolute top-0 animate-[scan_2s_linear_infinite]" />
-                    <div className="px-6 py-3 bg-black/80 backdrop-blur-md rounded-2xl border border-emerald-500/20 flex items-center gap-3">
-                       <Zap className="w-5 h-5 text-emerald-500 animate-pulse" />
-                       <span className="text-sm font-bold tracking-widest text-emerald-500 uppercase">YOLOv8x Inference Engine Running...</span>
+                    <div className="w-full h-[3px] bg-red-500 shadow-[0_0_30px_#ef4444] absolute top-0 animate-[scan_1.5s_linear_infinite]" />
+                    <div className="px-8 py-4 bg-red-950/80 backdrop-blur-xl rounded-2xl border border-red-500/30 flex items-center gap-4 threat-pulse">
+                       <Search className="w-6 h-6 text-red-500 animate-spin" />
+                       <span className="text-sm font-black tracking-[0.2em] text-red-500 uppercase">Analyzing Pixels...</span>
                     </div>
                   </div>
                 )}
@@ -142,9 +156,7 @@ const ImageAnalysis: React.FC<ImageAnalysisProps> = ({ onDetection }) => {
                 {!isAnalyzing && results.map((box, i) => (
                   <div 
                     key={i} 
-                    className={`absolute border-2 transition-all duration-500 animate-in fade-in zoom-in duration-300 ${
-                      box.label === 'Firearm' ? 'border-red-500 bg-red-500/10' : 'border-blue-500 bg-blue-500/10'
-                    }`}
+                    className="absolute border-2 border-red-500 bg-red-500/10 shadow-[0_0_15px_rgba(239,68,68,0.5)] animate-in zoom-in duration-500"
                     style={{
                       left: `${box.x}%`,
                       top: `${box.y}%`,
@@ -152,11 +164,15 @@ const ImageAnalysis: React.FC<ImageAnalysisProps> = ({ onDetection }) => {
                       height: `${box.h}%`
                     }}
                   >
-                    <div className={`absolute -top-6 left-0 px-2 py-0.5 rounded-t text-[10px] font-bold text-white whitespace-nowrap ${
-                      box.label === 'Firearm' ? 'bg-red-500' : 'bg-blue-500'
-                    }`}>
+                    <div className="absolute -top-7 left-0 px-3 py-1 bg-red-600 text-[10px] font-black text-white uppercase tracking-wider shadow-lg flex items-center gap-2">
+                      <Target className="w-3 h-3" />
                       {box.label} {(box.confidence * 100).toFixed(1)}%
                     </div>
+                    {/* Corner Crosshairs */}
+                    <div className="absolute top-0 left-0 w-2 h-2 border-t-2 border-l-2 border-white" />
+                    <div className="absolute top-0 right-0 w-2 h-2 border-t-2 border-r-2 border-white" />
+                    <div className="absolute bottom-0 left-0 w-2 h-2 border-b-2 border-l-2 border-white" />
+                    <div className="absolute bottom-0 right-0 w-2 h-2 border-b-2 border-r-2 border-white" />
                   </div>
                 ))}
               </div>
@@ -164,73 +180,74 @@ const ImageAnalysis: React.FC<ImageAnalysisProps> = ({ onDetection }) => {
           )}
         </div>
 
-        {/* Sidebar Results Panel */}
-        <div className="w-full lg:w-80 bg-slate-900 border border-slate-800 rounded-3xl p-6 flex flex-col gap-6">
+        <div className="w-full lg:w-96 bg-slate-900 border border-slate-800 rounded-3xl p-8 flex flex-col gap-8 shadow-2xl">
            <div>
-             <h3 className="text-lg font-bold flex items-center gap-2">
-               <Layers className="w-5 h-5 text-emerald-500" />
-               Inference Results
+             <h3 className="text-xl font-black flex items-center gap-3 uppercase tracking-tight">
+               <Crosshair className="w-6 h-6 text-red-500" />
+               Threat Extraction
              </h3>
-             <p className="text-xs text-slate-500 uppercase tracking-widest font-bold mt-1">Detection Log</p>
+             <p className="text-[10px] text-slate-500 uppercase tracking-[0.2em] font-black mt-2">Classified Identifiers</p>
            </div>
 
-           <div className="flex-1 space-y-3 overflow-auto">
+           <div className="flex-1 space-y-4 overflow-auto pr-2 custom-scrollbar">
              {!image ? (
-               <div className="h-full flex flex-col items-center justify-center text-center opacity-40">
-                 <ImageIcon className="w-12 h-12 mb-2" />
-                 <p className="text-xs font-medium">Waiting for input image...</p>
+               <div className="h-full flex flex-col items-center justify-center text-center opacity-20 space-y-4">
+                 <Target className="w-16 h-16" />
+                 <p className="text-xs font-black uppercase tracking-widest">Awaiting Feed Ingestion</p>
                </div>
              ) : isAnalyzing ? (
                Array.from({ length: 2 }).map((_, i) => (
-                 <div key={i} className="h-16 bg-slate-950/50 rounded-xl animate-pulse border border-slate-800" />
+                 <div key={i} className="h-24 bg-slate-950/50 rounded-2xl animate-pulse border border-slate-800" />
                ))
              ) : results.length > 0 ? (
                 results.map((box, i) => (
-                  <div key={i} className={`p-4 rounded-2xl border transition-all ${
-                    box.label === 'Firearm' ? 'bg-red-500/5 border-red-500/20' : 'bg-blue-500/5 border-blue-500/20'
-                  }`}>
-                    <div className="flex justify-between items-start mb-2">
-                      <span className={`text-xs font-bold uppercase tracking-tighter ${box.label === 'Firearm' ? 'text-red-400' : 'text-blue-400'}`}>
+                  <div key={i} className="p-5 rounded-2xl border-2 border-red-500/20 bg-red-500/5 hover:bg-red-500/10 transition-colors">
+                    <div className="flex justify-between items-start mb-4">
+                      <span className="text-[10px] font-black uppercase tracking-widest text-red-500">
                         {box.label}
                       </span>
-                      <CheckCircle className={`w-4 h-4 ${box.label === 'Firearm' ? 'text-red-500' : 'text-blue-500'}`} />
+                      <ShieldAlert className="w-5 h-5 text-red-500" />
                     </div>
                     <div className="flex justify-between items-end">
-                      <div className="text-xl font-bold text-white">{(box.confidence * 100).toFixed(1)}%</div>
-                      <div className="text-[10px] text-slate-500 font-medium">Confidence Score</div>
+                      <div className="text-3xl font-black text-white">{(box.confidence * 100).toFixed(1)}%</div>
+                      <div className="text-[10px] text-slate-500 font-black uppercase">Accuracy</div>
                     </div>
-                    <div className="mt-2 w-full h-1 bg-slate-950 rounded-full overflow-hidden">
+                    <div className="mt-4 w-full h-1.5 bg-slate-950 rounded-full overflow-hidden">
                        <div 
-                        className={`h-full ${box.label === 'Firearm' ? 'bg-red-500' : 'bg-blue-500'}`} 
+                        className="h-full bg-red-600 shadow-[0_0_8px_#ef4444]" 
                         style={{ width: `${box.confidence * 100}%` }} 
                        />
                     </div>
                   </div>
                 ))
              ) : (
-               <div className="p-4 bg-slate-950/50 rounded-xl border border-slate-800 text-center">
-                 <p className="text-xs text-slate-500">No objects detected.</p>
+               <div className="p-8 bg-slate-950 rounded-2xl border border-slate-800 text-center space-y-2">
+                 <CheckCircle className="w-8 h-8 text-emerald-500 mx-auto" />
+                 <p className="text-xs text-slate-500 font-black uppercase">No Threats Identified</p>
                </div>
              )}
            </div>
 
-           <div className="pt-4 border-t border-slate-800 space-y-4">
-              <div className="flex justify-between text-xs font-bold uppercase text-slate-500">
-                <span>Processing Latency</span>
-                <span className="text-emerald-400">12.4ms</span>
+           <div className="pt-6 border-t border-slate-800 space-y-5">
+              <div className="flex justify-between items-center">
+                <span className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Backbone</span>
+                <span className="text-xs font-bold text-white">YOLOv8-X Large</span>
               </div>
-              <div className="flex justify-between text-xs font-bold uppercase text-slate-500">
-                <span>Model Version</span>
-                <span className="text-slate-300">v8.2.14-large</span>
+              <div className="flex justify-between items-center">
+                <span className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Inference State</span>
+                <span className="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 text-[10px] font-black rounded uppercase">Optimized</span>
               </div>
+              <button className="w-full py-4 bg-red-600 hover:bg-red-700 text-white font-black text-xs uppercase tracking-[0.2em] rounded-2xl transition-all shadow-xl shadow-red-900/20">
+                Log to Evidence Cache
+              </button>
            </div>
         </div>
       </div>
 
       <style>{`
         @keyframes scan {
-          from { top: 0; }
-          to { top: 100%; }
+          from { top: -5%; }
+          to { top: 105%; }
         }
       `}</style>
     </div>

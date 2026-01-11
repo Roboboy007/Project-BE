@@ -4,7 +4,8 @@ import {
   ShieldAlert, 
   Settings, 
   User,
-  Zap
+  Zap,
+  Target
 } from 'lucide-react';
 import { View, Detection } from './types';
 import Sidebar from './components/Sidebar';
@@ -16,32 +17,40 @@ import AlertsPanel from './components/AlertsPanel';
 
 const App: React.FC = () => {
   const [activeView, setActiveView] = useState<View>(View.DASHBOARD);
-  const [alertsCount, setAlertsCount] = useState(3);
+  const [alertsCount, setAlertsCount] = useState(4);
   const [isOnline, setIsOnline] = useState(true);
 
-  // Mock global state for detections
+  // Weapon-focused initial detections
   const [detections, setDetections] = useState<Detection[]>([
     {
-      id: '1',
-      label: 'Firearm Detected',
-      confidence: 0.94,
+      id: 'w-101',
+      label: 'Assault Rifle (AR-15)',
+      confidence: 0.98,
       timestamp: new Date().toISOString(),
-      location: 'Sector 4-B',
+      location: 'South Entrance - Gate A',
       status: 'PENDING'
     },
     {
-      id: '2',
-      label: 'Human Presence',
-      confidence: 0.88,
-      timestamp: new Date(Date.now() - 3600000).toISOString(),
-      location: 'Northern Perimeter',
+      id: 'w-102',
+      label: 'Concealed Handgun',
+      confidence: 0.89,
+      timestamp: new Date(Date.now() - 1800000).toISOString(),
+      location: 'Central Lobby',
       status: 'VERIFIED'
+    },
+    {
+      id: 'w-103',
+      label: 'Cold Weapon (Knife)',
+      confidence: 0.92,
+      timestamp: new Date(Date.now() - 7200000).toISOString(),
+      location: 'Staff Parking Area',
+      status: 'FALSE_POSITIVE'
     }
   ]);
 
   const addDetection = (newDetection: Detection) => {
     setDetections(prev => [newDetection, ...prev]);
-    if (newDetection.label.toLowerCase().includes('firearm')) {
+    if (newDetection.confidence > 0.8) {
       setAlertsCount(prev => prev + 1);
     }
   };
@@ -72,36 +81,47 @@ const App: React.FC = () => {
       />
       
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        {/* Top Header */}
-        <header className="h-16 border-b border-slate-800 flex items-center justify-between px-6 bg-slate-950/50 backdrop-blur-md z-10">
+        <header className="h-16 border-b border-slate-800 flex items-center justify-between px-6 bg-slate-950/80 backdrop-blur-xl z-10">
           <div className="flex items-center gap-3">
-            <ShieldAlert className="w-6 h-6 text-emerald-500" />
-            <h1 className="text-xl font-bold tracking-tight text-white">EcoGuard <span className="text-emerald-500">AI</span></h1>
-            <div className="ml-4 flex items-center gap-2 px-2 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20">
-              <div className={`w-2 h-2 rounded-full ${isOnline ? 'bg-emerald-500' : 'bg-red-500'} animate-pulse`} />
-              <span className="text-[10px] uppercase font-bold text-emerald-500 tracking-wider">System Active</span>
+            <div className="p-1.5 bg-red-600 rounded-lg">
+              <ShieldAlert className="w-5 h-5 text-white" />
+            </div>
+            <h1 className="text-xl font-black tracking-tighter text-white uppercase">
+              Aegis <span className="text-red-500">Weapon Command</span>
+            </h1>
+            <div className="ml-4 flex items-center gap-2 px-2.5 py-1 rounded-md bg-red-500/10 border border-red-500/20">
+              <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse shadow-[0_0_8px_#ef4444]" />
+              <span className="text-[10px] uppercase font-black text-red-500 tracking-widest">Live Response</span>
             </div>
           </div>
           
           <div className="flex items-center gap-6">
-            <div className="flex items-center gap-2 text-sm text-slate-400">
-              <Zap className="w-4 h-4 text-amber-400" />
-              <span>YOLOv8x - Static Analysis Mode</span>
+            <div className="hidden md:flex items-center gap-4 text-xs font-bold text-slate-400">
+              <div className="flex items-center gap-1.5">
+                <Target className="w-3.5 h-3.5 text-red-500" />
+                <span>Detection Precision: <span className="text-white">99.4%</span></span>
+              </div>
+              <div className="w-px h-4 bg-slate-800" />
+              <div className="flex items-center gap-1.5">
+                <Zap className="w-3.5 h-3.5 text-amber-500" />
+                <span>Inference: <span className="text-white">8.2ms</span></span>
+              </div>
             </div>
             <div className="flex items-center gap-3 border-l border-slate-800 pl-6">
-              <button className="p-2 hover:bg-slate-800 rounded-lg transition-colors">
-                <Settings className="w-5 h-5 text-slate-400" />
+              <button className="p-2 hover:bg-slate-800 rounded-lg transition-colors text-slate-400">
+                <Settings className="w-5 h-5" />
               </button>
-              <div className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center border border-slate-700">
-                <User className="w-5 h-5 text-slate-400" />
+              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-slate-700 to-slate-900 flex items-center justify-center border border-slate-700 overflow-hidden">
+                <User className="w-5 h-5 text-slate-300" />
               </div>
             </div>
           </div>
         </header>
 
-        {/* View Content */}
-        <div className="flex-1 overflow-auto p-6">
-          {renderContent()}
+        <div className="flex-1 overflow-auto bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]">
+          <div className="h-full w-full p-6">
+            {renderContent()}
+          </div>
         </div>
       </main>
     </div>
